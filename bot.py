@@ -152,5 +152,23 @@ def handle_photo(message):
     user_data[chat_id] = {}
 
 # تشغيل البوت بشكل مستمر
-print("البوت يعمل الآن بنجاح...")
+# فتح منفذ ويب وهمي لإرضاء السيرفر المجاني في ريندر ومنع توقفه
+import threading
+from flask import Flask
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot is running!"
+
+def run_flask():
+    # السيرفر المجاني يبحث عن البورت المتغير تلقائياً في السحابة
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host='0.0.0.0', port=port)
+
+# تشغيل سيرفر الويب الوهمي في الخلفية
+threading.Thread(target=run_flask).start()
+
+# تشغيل البوت بشكل مستمر
+print("البوت يعمل الآن بنجاح على السيرفر المجاني...")
 bot.infinity_polling()
