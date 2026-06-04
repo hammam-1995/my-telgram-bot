@@ -1,4 +1,4 @@
 pyTelegramBotAPI
-gspread
 Pillow
 requests
+Flask
