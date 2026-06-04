@@ -10,6 +10,7 @@ from flask import Flask
 
 # --- 1. الإعدادات الأساسية (امْلأ البيانات هنا) ---
 BOT_TOKEN = "8770731420:AAG6GUIlUwIl_0vzE5nuX_ayhAnN6lTodmA"
+GOOGLE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw_3bJ7D8UGzvWrpWlu2Wj-E2fnwYANpp7pgpyI3MdN1QuNn7h5zMNLh7gj17DaAESM/exec"
 
 # تخزين مؤقت لحالة كل مستخدم (العقد والنوع) أثناء الحوار
 user_data = {}
@@ -90,6 +91,15 @@ def handle_photo(message):
     # حساب العداد التلقائي المطور بدون تكرار
     next_num = get_next_sequence_number(contract, prefix)
     ref_code = f"{contract}-{prefix}-{today_str}-{next_num}"
+    # --- إرسال البيانات فوراً لجوجل شيت ليتخزن هناك للأبد ---
+    try:
+        import json
+        c_date = datetime.now().strftime("%Y-%m-%d %H:%M")
+        user_name = message.from_user.first_name or "Unknown"
+        payload = {"ref": ref_code, "contract": contract, "type": dist_type, "date": c_date, "user": user_name}
+        requests.post(GOOGLE_WEBAPP_URL, data=json.dumps(payload))
+    except Exception as e:
+        print(f"Error saving to Sheet: {e}")
     
     try:
         # تحميل الصورة من سيرفرات تيلجرام
